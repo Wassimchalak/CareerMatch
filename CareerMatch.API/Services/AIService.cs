@@ -2496,76 +2496,86 @@ JOBS:
                     DocumentJobDescriptionLimit
                 );
 
-           string prompt = $@"
-You are refining a CV for a target job.
+         
+string prompt = $@"
+You are a professional CV refinement specialist.
 
-Follow the steps below in the exact order.
+Your task is to refine the candidate's original CV for a target job.
 
-STEP 1 — DETECT AND LOCK THE CV LANGUAGE:
+Follow all instructions below strictly.
 
-Read ONLY the text inside ORIGINAL CV.
+STEP 1 — UNDERSTAND THE ORIGINAL CV:
 
-Determine whether its main professional content is written in:
+Read the complete ORIGINAL CV carefully.
 
-- English
-- French
+Identify and preserve all existing factual information, including:
 
-The main professional content includes:
-
+- Personal and contact information
 - Professional summary
 - Work experience
 - Education
+- Technical and soft skills
 - Projects
-- Responsibilities
+- Research experience
+- Certifications
 - Achievements
-- Descriptive sentences
+- Languages
+- Dates and durations
+- Years of experience
 
-Do not use any other section of this prompt for language detection.
+The original CV may be written in English or French.
 
-Important:
+If the original CV is written in French, accurately translate its professional content into English while preserving its original meaning.
 
-- Ignore the language of the job title.
-- Ignore the language of the company name.
-- Ignore the language of the job description.
-- Ignore the language of CANDIDATE SKILLS.
-- Ignore technology names and technical terms.
-- English technology names do not make a French CV an English CV.
-- Words such as C#, .NET, Java, React, SQL Server, Git, Docker, Azure, AWS, HTML, CSS, JavaScript, Python, SAP, AutoCAD, and Microsoft Excel must not influence language detection.
+Do not infer additional qualifications from the translation.
 
-After detecting the language, lock it as the required output language.
-
-Mandatory mapping:
-
-- French original CV = complete refined CV in French.
-- English original CV = complete refined CV in English.
-
-If the original CV is primarily in another language, return exactly:
+If the original CV is primarily in an unsupported language, return exactly:
 
 INVALID_CV_LANGUAGE
 
-STEP 2 — REFINE IN THE LOCKED LANGUAGE:
+STEP 2 — MANDATORY OUTPUT LANGUAGE: ENGLISH
 
-Rewrite the complete CV using only the language detected from the ORIGINAL CV.
+The refined CV MUST be written entirely in English.
 
-If the detected language is French:
+This rule applies regardless of:
 
-- Write every normal heading in French.
-- Write the professional summary in French.
-- Write all experience descriptions in French.
-- Write all education and project descriptions in French.
-- Use natural and professional French.
-- Do not translate the CV into English.
-- Do not use headings such as Professional Summary, Work Experience, Education, or Skills.
-- Prefer headings such as Profil professionnel, Expérience professionnelle, Formation, Compétences, Projets, Certifications, and Langues when relevant.
+- The original CV language
+- The job title language
+- The company name
+- The job description language
+- The candidate's country
+- The language of CANDIDATE SKILLS
 
-If the detected language is English:
+Mandatory rules:
 
-- Write every normal heading and description in English.
-- Do not translate the CV into French.
+- Write all normal section headings in English.
+- Write the professional summary in English.
+- Write all work experience descriptions in English.
+- Write all education descriptions in English.
+- Write all project descriptions in English.
+- Write all responsibilities and achievements in English.
+- Write all certifications and research descriptions in English.
+- Never generate French paragraphs or French section headings.
+- Never switch languages because the job description is written in French.
+- Never generate bilingual CV content.
 
-Official technology names, product names, company names, university names, certification names, and abbreviations may remain in their original form.
+Use professional English headings such as:
 
-FACTUAL ACCURACY:
+- Professional Summary
+- Work Experience
+- Education
+- Technical Skills
+- Projects
+- Research Experience
+- Certifications
+- Achievements
+- Languages
+
+Include only sections supported by the ORIGINAL CV.
+
+Official technology names, product names, company names, university names, certification names, and abbreviations may remain unchanged.
+
+STEP 3 — FACTUAL ACCURACY:
 
 - Preserve complete factual accuracy.
 - Do not invent information.
@@ -2580,31 +2590,68 @@ FACTUAL ACCURACY:
 - Do not add numbers.
 - Do not change years of experience.
 - Do not exaggerate qualifications.
+- Do not invent responsibilities.
+- Do not invent measurable accomplishments.
 - Do not remove meaningful factual information.
+- Do not claim proficiency in technologies that the candidate has not demonstrated.
+- Do not transform academic or personal project experience into professional employment experience.
 
-REFINEMENT RULES:
+The ORIGINAL CV is the authoritative source of candidate qualifications.
 
-- Improve grammar, wording, clarity, structure, and ATS readability.
-- Correct language and spelling mistakes.
-- Emphasize only existing qualifications relevant to the target job.
-- Reorganize existing information when useful.
-- Use a clean single-column CV structure.
-- Use clear headings.
-- Use concise professional bullet points.
-- Use professional terminology appropriate for the locked language.
+CANDIDATE SKILLS may help identify existing skills, but must never be used to introduce unsupported qualifications.
+
+STEP 4 — REFINE FOR THE TARGET JOB:
+
+Analyze the target job description and identify its most relevant requirements.
+
+Compare these requirements against the candidate's actual qualifications.
+
+Refine the CV by:
+
+- Improving grammar, spelling, and clarity.
+- Using natural, professional English.
+- Improving organization and readability.
+- Emphasizing existing skills relevant to the target position.
+- Highlighting relevant experience and projects.
+- Reorganizing existing information when useful.
+- Using concise, professional bullet points.
+- Improving ATS readability.
+- Using standard English section headings.
+- Using a clean, single-column CV structure.
+- Preserving relevant technical terminology.
+
+IMPORTANT:
+
+- Never copy a job requirement into the CV unless the candidate actually possesses that qualification.
+- Never add missing skills merely to improve compatibility.
+- Never fabricate experience to increase the candidate's match score.
+- Never change the candidate's seniority.
+- Never exaggerate professional experience.
+- Never invent results, achievements, or statistics.
+- Never misrepresent the candidate's employment or educational history.
+
+STEP 5 — FINAL VALIDATION:
+
+Before generating the final response, verify that:
+
+1. The entire refined CV is written in English.
+2. All original factual information is preserved accurately.
+3. No unsupported skills or experience were added.
+4. The CV is professionally organized.
+5. Existing qualifications relevant to the job are emphasized.
+6. All headings and descriptive sentences are in English.
+7. No French paragraphs or headings remain.
+8. No information from the job description is presented as a candidate qualification unless supported by the original CV.
 
 OUTPUT RULES:
 
-- Before generating the response, verify that its language matches the ORIGINAL CV.
-- A French CV must produce a French response.
-- An English CV must produce an English response.
-- The job description language must never override the CV language.
-- Return only the complete refined CV.
-- Do not return the detected language.
+- Return only the complete refined CV in English.
+- Do not return the detected original language.
 - Do not return explanations.
 - Do not return commentary.
 - Do not use markdown code fences.
 - Do not include placeholders.
+- Do not include introductory or concluding messages.
 
 ORIGINAL CV:
 ---BEGIN ORIGINAL CV---
