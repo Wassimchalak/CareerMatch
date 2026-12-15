@@ -84,6 +84,18 @@ namespace CareerMatch.API.Services
                 );
             }
 
+            // Reject CVs whose extracted professional content is mainly Arabic.
+            // A few Arabic characters in a name or organization will not reject
+            // an otherwise English or French CV.
+            if (IsPrimarilyArabic(extractedText))
+            {
+                DeleteFileIfExists(filePath);
+
+                throw new InvalidOperationException(
+                    "Arabic CVs are not supported. Please upload a CV written in English or French."
+                );
+            }
+
             string cvTextHash =
                 CreateTextHash(extractedText);
 
@@ -478,6 +490,43 @@ namespace CareerMatch.API.Services
                 _ =>
                     "Unknown"
             };
+        }
+
+        private static bool IsPrimarilyArabic(string text)
+        {
+            int arabicLetters = 0;
+            int allLetters = 0;
+
+            foreach (char character in text)
+            {
+                // Ignore whitespace, punctuation, numbers and formatting marks.
+                if (!char.IsLetter(character))
+                {
+                    continue;
+                }
+
+                allLetters++;
+
+                // Arabic, Arabic Supplement, Arabic Extended-A, and Arabic
+                // Presentation Forms (often used in extracted PDF text).
+                bool isArabic =
+                    (character >= '\u0600' && character <= '\u06FF') ||
+                    (character >= '\u0750' && character <= '\u077F') ||
+                    (character >= '\u08A0' && character <= '\u08FF') ||
+                    (character >= '\uFB50' && character <= '\uFDFF') ||
+                    (character >= '\uFE70' && character <= '\uFEFF');
+
+                if (isArabic)
+                {
+                    arabicLetters++;
+                }
+            }
+
+            // Require a meaningful quantity of Arabic, not just a name.
+            // The fraction tolerates English technology names inside Arabic CVs.
+            return allLetters > 0 &&
+                   arabicLetters >= 40 &&
+                   (long)arabicLetters * 100 >= (long)allLetters * 25;
         }
 
         private static string ExtractTextFromPdf(
